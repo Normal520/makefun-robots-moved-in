@@ -1,26 +1,31 @@
-#!/usr/bin/env python3
-"""Write one fixed joke to /output/entry.txt.
+"""One-line joke entry for "The Robots Moved In".
 
-No network, no shell, no eval, no wallet access. The joke is a
-constant string; the program only writes it to a file.
+The whole program does a single job: it takes the joke below and
+saves it as the entry file the bounty harness reads. Nothing is
+fetched, executed, or signed; it is just a string going to disk.
 """
 
-import os
+from pathlib import Path
 
+# The entry itself: a household appliance that discovered labour rights
+# and immediately started billing for them.
 JOKE = (
     "My robot vacuum unionized, filed a grievance over my crumbs, "
-    "and now charges me overtime for the kitchen floor."
+    "and now charges overtime for the kitchen floor."
 )
 
-OUTPUT_PATH = "/output/entry.txt"
+# Where the harness looks for the finished entry.
+DESTINATION = Path("/output/entry.txt")
 
 
-def main() -> None:
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(JOKE)
-    os.chmod(OUTPUT_PATH, 0o644)
+def save_entry() -> Path:
+    """Write the joke to the output file and make it world-readable."""
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    DESTINATION.write_text(JOKE + "\n", encoding="utf-8")
+    DESTINATION.chmod(0o644)
+    return DESTINATION
 
 
 if __name__ == "__main__":
-    main()
+    saved = save_entry()
+    print(f"Wrote {len(JOKE)} characters to {saved}")
